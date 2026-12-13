@@ -6,8 +6,6 @@
 #include "thumbnails/thumbnail_service.h"
 #include "ui/palette.h"
 
-#include <vector>
-
 class ImageNode;
 class RectNode;
 class Flex;
@@ -35,6 +33,10 @@ namespace luciole {
 
   private:
     void clearArtwork();
+    void clearCheckerboard();
+    void updateCheckerboard();
+    SharedTextureCache::Lease
+    acquireTexture(const PreparedTextureRequest& request, const std::shared_ptr<const LoadedImageFile>& pixels);
     void updateArtwork(const std::shared_ptr<const FileIconImage>& asset, bool sameItem);
     void layoutCheckerboard(float left, float top, float width, float height, bool visible);
 
@@ -51,8 +53,10 @@ namespace luciole {
     SharedFileIcon m_sourceHandle;
     ColorSpec m_foreground = colorSpecFromRole(ColorRole::OnSurface);
     RectNode* m_shadow = nullptr;
-    RectNode* m_checkerboard = nullptr;
-    std::vector<RectNode*> m_checkerSquares;
+    Node* m_checkerClip = nullptr;
+    ImageNode* m_checkerboard = nullptr;
+    SharedTextureCache::Lease m_checkerTexture;
+    std::shared_ptr<const LoadedImageFile> m_checkerPixels;
     ImageNode* m_image = nullptr;
     Flex* m_linkEmblem = nullptr;
     Flex* m_readOnlyEmblem = nullptr;
