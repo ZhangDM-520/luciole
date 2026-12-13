@@ -232,15 +232,18 @@ void luciole::FileIcon::layoutCheckerboard(float left, float top, float width, f
   m_checkerboard->setPosition(left, top);
   m_checkerboard->setFrameSize(width, height);
   RoundedRectStyle style;
-  style.fill = resolveColorSpec(colorSpecFromRole(ColorRole::SurfaceContainerHighest));
+  const auto surface = resolveColorSpec(colorSpecFromRole(ColorRole::Surface));
+  const auto foreground = resolveColorSpec(colorSpecFromRole(ColorRole::OnSurface));
+  style.fill = lerpColor(surface, foreground, 0.44F);
   style.noAa = true;
   m_checkerboard->setStyle(style);
-  style.fill = resolveColorSpec(colorSpecFromRole(ColorRole::OutlineVariant));
-  const float square = std::max(8.0F, std::max(width, height) / 16.0F);
+  style.fill = lerpColor(surface, foreground, 0.56F);
+  constexpr int maxSquares = 8;
+  const float square = std::max(16.0F, std::max(width, height) / maxSquares);
   std::size_t used = 0;
-  for (int row = 0; row < 16 && row * square < height; ++row) {
+  for (int row = 0; row < maxSquares && row * square < height; ++row) {
     const float y = row * square;
-    for (int column = row % 2; column < 16 && column * square < width; column += 2) {
+    for (int column = row % 2; column < maxSquares && column * square < width; column += 2) {
       if (used == m_checkerSquares.size()) {
         auto* node = static_cast<RectNode*>(m_checkerboard->addChild(std::make_unique<RectNode>()));
         node->setHitTestVisible(false);
